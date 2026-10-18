@@ -53,6 +53,7 @@ In ComfyUI, open the `Ordered Prompt Tools` category.
 |---|---|---|
 | `cn_02_kemmy_Sequential Prompt List` | ordered `CONDITIONING` | you want to connect directly to KSampler or another conditioning input |
 | `cn_02_kemmy_Sequential Prompt List (String)` | ordered `STRING` | you want each completed prompt to pass through Ollama, another LLM, a text node, or standard CLIP Text Encode |
+| `cn_02_kemmy_Sequential Prompt List + Dynamic Tail` | ordered `STRING` | you want enabled scenarios first, followed by a chosen number of Impact Pack wildcard combinations |
 
 Existing workflows created with the original `CONDITIONING` node remain compatible.
 
@@ -165,6 +166,40 @@ Prompt Library (style/quality) -----> suffix_prompt
 ```
 
 Because the String node emits a ComfyUI list, compatible downstream nodes are mapped over the values in order. In the Ollama example, the LLM receives the character, current scene, and style together for every item, so it can produce a coherent final prompt before CLIP encoding.
+
+## Scenario list followed by dynamic prompts
+
+`cn_02_kemmy_Sequential Prompt List + Dynamic Tail` preserves the normal list editor and appends wildcard-expanded prompts after the enabled records. It uses the wildcard engine provided by [ComfyUI-Impact-Pack](https://github.com/ltdrdata/ComfyUI-Impact-Pack), so this third node requires Impact Pack to be installed and enabled.
+
+Example template:
+
+```text
+__pose__,
+__background__,
+__camera_angle__,
+__expression__,
+__lighting__
+```
+
+If two scenario records are enabled and `dynamic_count` is `3`, the output order is:
+
+```text
+prefix + scenario 1 + suffix
+prefix + scenario 2 + suffix
+prefix + wildcard expansion 1 + suffix
+prefix + wildcard expansion 2 + suffix
+prefix + wildcard expansion 3 + suffix
+```
+
+Controls:
+
+- `dynamic_count`: number of wildcard prompts appended to the list.
+- `dynamic_seed`: base seed used by Impact Pack.
+- `seed_mode`: `increment` uses `seed`, `seed + 1`, ...; `fixed` reuses the same seed.
+- `avoid_duplicates`: retries with subsequent seeds when an expansion repeats.
+- `run_mode`: choose `scenario then dynamic`, `scenario only`, or `dynamic only`.
+
+Supported syntax is the syntax supported by the installed Impact Pack version, including `__wildcard__`, multiple wildcard references, nested wildcards, and inline choices such as `{red|blue|black}`.
 
 > Screenshot placeholder: STRING version connected between two Prompt Library nodes and Ollama.
 

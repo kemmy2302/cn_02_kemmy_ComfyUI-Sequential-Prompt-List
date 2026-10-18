@@ -224,7 +224,7 @@ function setupListNode(node) {
 app.registerExtension({
   name: "KemmySequentialPromptList.Editor",
   async beforeRegisterNodeDef(nodeType, nodeData) {
-    if (["OPTSequentialPromptList", "OPTSequentialPromptListString"].includes(nodeData.name)) {
+    if (["OPTSequentialPromptList", "OPTSequentialPromptListString", "OPTSequentialPromptListDynamicTail"].includes(nodeData.name)) {
       const original = nodeType.prototype.onNodeCreated;
       nodeType.prototype.onNodeCreated = function () { original?.apply(this, arguments); setupListNode(this); };
     }
