@@ -1,5 +1,6 @@
 import json
 import importlib
+import re
 import uuid
 
 
@@ -29,7 +30,26 @@ def _expand_impact_wildcards(text, seed):
             "Dynamic Tail requires ComfyUI-Impact-Pack. Install or enable "
             "ComfyUI-Impact-Pack, then restart ComfyUI."
         ) from error
-    return wildcards.process(text=_clean(text), seed=int(seed))
+    source = _clean(text)
+    expanded = wildcards.process(text=source, seed=int(seed))
+    unresolved = re.findall(r"__[\w.\-+/*\\]+?__", expanded)
+
+    # Impact Pack caches the wildcard file list. Files added after ComfyUI
+    # started remain literal until that cache is refreshed. Refresh only when
+    # an unresolved token is detected so normal executions stay fast.
+    if unresolved:
+        wildcards.wildcard_load()
+        expanded = wildcards.process(text=source, seed=int(seed))
+        unresolved = re.findall(r"__[\w.\-+/*\\]+?__", expanded)
+
+    if unresolved:
+        names = ", ".join(dict.fromkeys(unresolved))
+        raise RuntimeError(
+            "Impact Pack could not resolve these wildcard files after a cache "
+            f"refresh: {names}. Check the file path and .txt filename."
+        )
+
+    return expanded
 
 
 

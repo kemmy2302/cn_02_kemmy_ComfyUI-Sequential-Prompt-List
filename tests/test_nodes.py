@@ -1,8 +1,9 @@
 import json
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -10,6 +11,7 @@ from nodes import (
     OPTSequentialPromptList,
     OPTSequentialPromptListDynamicTail,
     OPTSequentialPromptListString,
+    _expand_impact_wildcards,
 )
 
 
@@ -126,6 +128,33 @@ class SequentialPromptListTests(unittest.TestCase):
         )
         self.assertEqual(result[0], ["same", "different"])
         self.assertEqual([call.args[1] for call in expand.call_args_list], [10, 11, 12])
+
+    @patch("nodes.importlib.import_module")
+    def test_unresolved_wildcard_refreshes_impact_cache_once(self, import_module):
+        fake = SimpleNamespace()
+        fake.process = Mock(
+            side_effect=["__new/category__", "expanded value"]
+        )
+        fake.wildcard_load = Mock()
+        import_module.return_value = fake
+
+        result = _expand_impact_wildcards("__new/category__", 123)
+
+        self.assertEqual(result, "expanded value")
+        fake.wildcard_load.assert_called_once_with()
+        self.assertEqual(fake.process.call_count, 2)
+
+    @patch("nodes.importlib.import_module")
+    def test_missing_wildcard_raises_clear_error_after_refresh(self, import_module):
+        fake = SimpleNamespace()
+        fake.process = Mock(return_value="__missing/file__")
+        fake.wildcard_load = Mock()
+        import_module.return_value = fake
+
+        with self.assertRaisesRegex(RuntimeError, "__missing/file__"):
+            _expand_impact_wildcards("__missing/file__", 456)
+
+        fake.wildcard_load.assert_called_once_with()
 
 if __name__ == "__main__":
     unittest.main()
