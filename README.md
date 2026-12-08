@@ -201,6 +201,14 @@ Controls:
 
 Supported syntax is the syntax supported by the installed Impact Pack version, including `__wildcard__`, multiple wildcard references, nested wildcards, and inline choices such as `{red|blue|black}`.
 
+To run an existing wildcard file in line order, click **Choose wildcard folder**, select the root folder on your computer, choose a TXT file from the dropdown, then click **Append lines**. The dropdown includes subfolders. Each non-empty, non-comment UTF-8 line becomes an enabled record in file order. Blank lines and lines beginning with `#` are skipped. Lines are imported as literal prompt text.
+
+Open the **Wildcard TXT** section to find these controls. On the Dynamic Tail node, use `scenario only` to run the imported list by itself. Import appends to the current list. Use **Save** to keep the updated JSON. If using ComfyUI from another computer, choose a folder accessible to the browser on that computer.
+
+Choose **English** or **日本語** at the top of the editor. The browser remembers your choice. It changes editor labels, port labels, and the Dynamic Tail settings and choices.
+
+Under **Prompt list files**, use **New file** to start with an empty list. Enter a filename, add or import items, and click **Save** to create the JSON. Checked **Prompt items** run from top to bottom. In the Dynamic Tail variant, open **Run settings** to change what runs and how wildcards are sampled.
+
 > Screenshot placeholder: STRING version connected between two Prompt Library nodes and Ollama.
 
 ## Editing list items
